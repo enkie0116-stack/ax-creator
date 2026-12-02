@@ -111,9 +111,9 @@
         {
           "title": "마지막 실습",
           "desc": "프롬프트",
-          "color": "yellow",
+          "color": "green",
           "lang": "python",
-          "content": "지뢰찾기 웹 게임 만들어줘.\n\n## 배포 환경\n- 사내 GitLab push 시 자동 배포 플랫폼, Flask\n- 서비스명: 개발 dev-hns-mdh-app, 운영 hns-mdh-app / 포트 6878\n- 요청 경로 앞에 /서비스명/ 접두사가 붙을 수 있음 → 모든 경로에서 동작하게\n- Diyfile.yaml 첨부함 (민감한 값은 가림)\n\n## 산출물\n- app.py, templates/index.html 두 파일만. 배포 파일은 만들지 마\n\n## 기능\n- 초급/중급/고급 난이도, 첫 클릭은 지뢰 없음\n- 깃발, 타이머, 남은 지뢰 수, 모바일 길게 눌러 깃발"
+          "content": "지뢰찾기 웹 게임 만들어줘.\n\n## 배포 환경\n- 사내 GitLab push 시 자동 배포 플랫폼, Flask\n- 서비스명: 개발 dev-hns-mdh-app, 운영 hns-mdh-app / 포트 6878\n- 요청 경로 앞에 /서비스명/ 접두사가 붙을 수 있음 → 모든 경로에서 동작하게\n\n## 산출물\n- app.py, templates/index.html 두 파일만. 배포 파일은 만들지 마\n\n## 기능\n- 초급/중급/고급 난이도, 첫 클릭은 지뢰 없음\n- 깃발, 타이머, 남은 지뢰 수, 모바일 길게 눌러 깃발"
         }
       ]
     }
