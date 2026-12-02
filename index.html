@@ -10,7 +10,6 @@
 <style>
   :root {
     --bg1: #2b3a4a; --bg2: #1c2530;
-    --head: #1f3a55; --head-text: #fff;
     --card: #fff; --text: #1d1d1f; --muted: #6b7280;
     --radius: 12px;
   }
@@ -21,38 +20,19 @@
     background: linear-gradient(160deg, var(--bg1), var(--bg2)) fixed;
     color: var(--text);
   }
-  header {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    padding: 24px 32px 8px; color: #fff;
-  }
-  header h1 { margin: 0; font-size: 26px; }
-  header p { margin: 4px 0 0; opacity: .75; font-size: 14px; }
-  header a.repo {
-    color: #fff; text-decoration: none; font-size: 14px;
-    border: 1px solid rgba(255,255,255,.4); border-radius: 8px; padding: 8px 12px;
-  }
-  header a.repo:hover { background: rgba(255,255,255,.1); }
 
   .board {
     display: flex; gap: 20px; align-items: flex-start;
-    overflow-x: auto; padding: 20px 32px 40px;
+    overflow-x: auto; padding: 32px 32px 40px;
   }
   .column { flex: 0 0 300px; display: flex; flex-direction: column; gap: 14px; }
-  .column-head {
-    background: var(--head); color: var(--head-text);
-    border-radius: 8px; padding: 12px 14px; font-weight: 700; font-size: 18px;
-    display: flex; justify-content: space-between; align-items: center;
-    box-shadow: 0 2px 8px rgba(0,0,0,.25);
-  }
-  .column-head span.count { font-size: 13px; font-weight: 500; opacity: .7; }
 
   .card {
     background: var(--card); border-radius: var(--radius); overflow: hidden;
     box-shadow: 0 2px 10px rgba(0,0,0,.2);
     border-top: 6px solid var(--accent, #93c5fd);
   }
-  .card-meta { padding: 12px 14px 0; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
-  .card h3 { margin: 6px 14px 10px; font-size: 17px; line-height: 1.35; }
+  .card h3 { margin: 14px 14px 10px; font-size: 17px; line-height: 1.35; }
   .card .desc { margin: -4px 14px 10px; font-size: 13px; color: var(--muted); }
   .card .body {
     position: relative; margin: 0 10px; max-height: 260px; overflow: hidden;
@@ -104,14 +84,6 @@
 </head>
 <body>
 
-<header>
-  <div>
-    <h1 id="title"></h1>
-    <p id="subtitle"></p>
-  </div>
-  <a class="repo" id="repo" target="_blank" rel="noopener">GitHub 저장소 열기</a>
-</header>
-
 <main class="board" id="board"></main>
 
 <dialog id="dlg">
@@ -130,31 +102,25 @@
 <script>
 /* =========================================================
    ✏️ 여기만 고치면 됩니다
-   - columns: 칼럼(=폴더) 목록
-   - cards:   카드 목록. file은 저장소 안의 경로
+   - columns: 칼럼 목록 (칼럼 하나 = { cards: [...] })
+   - file:    저장소 안의 파일 경로
    - color:   카드 색 (yellow / green / blue / pink / gray)
    ========================================================= */
 const CONFIG = {
-  title: "AI·DevOps 실습 과정",
-  subtitle: "강의 자료 · 실습 코드 공유",
-  repo: "https://github.com/enkie0116-stack/ax-creator",
+  title: "강의 자료",
   columns: [
-    { name: "이론", cards: [
-      { title: "AGENT.md", file: "이론/AGENT.md", author: "운용지원팀", color: "gray" },
-      { title: "README.md", file: "이론/README.md", author: "운용지원팀", color: "gray" },
+    { cards: [
+      { title: "실습 1 - main commit (app.py)", file: "실습1/app.py", color: "yellow" },
     ]},
-    { name: "실습1", cards: [
-      { title: "실습 1 - main commit (app.py)", file: "실습1/app.py", author: "문두현", color: "yellow" },
+    { cards: [
+      { title: "실습2 - branch commit (app.py)", file: "실습2/app.py", color: "green" },
     ]},
-    { name: "실습2", cards: [
-      { title: "실습2 - branch commit (app.py)", file: "실습2/app.py", author: "문두현", color: "green" },
-    ]},
-    { name: "실습3", cards: [
-      { title: "실습3 - 웹 IDE commit (index.html)", file: "실습3/index.html", author: "문두현", color: "green",
+    { cards: [
+      { title: "실습3 - 웹 IDE commit (index.html)", file: "실습3/index.html", color: "green",
         desc: "슈팅 게임" },
     ]},
-    { name: "실습4", cards: [
-      { title: "실습4 - 점프 러너 (index.html)", file: "실습4/index.html", author: "문두현", color: "blue" },
+    { cards: [
+      { title: "실습4 - 점프 러너 (index.html)", file: "실습4/index.html", color: "blue" },
     ]},
   ],
 };
@@ -213,46 +179,5 @@ async function buildCard(card) {
   el.style.setProperty("--accent", accent);
   el.style.setProperty("--tint", tint);
   el.innerHTML = `
-    <div class="card-meta"><span>${esc(card.author || "")}</span><span>${esc(card.file)}</span></div>
     <h3>${esc(card.title)}</h3>
-    ${card.desc ? `<p class="desc">${esc(card.desc)}</p>` : ""}
-    <div class="body"><div class="err">불러오는 중…</div></div>
-    <div class="actions">
-      <button data-act="view">크게 보기</button>
-      <button data-act="copy">복사</button>
-      <a href="${url(card.file)}" download="${esc(card.file.split("/").pop())}">다운로드</a>
-    </div>`;
-
-  try {
-    const res = await fetch(url(card.file));
-    if (!res.ok) throw new Error(res.status);
-    const text = await res.text();
-    el.querySelector(".body").innerHTML = render(card.file, text);
-    el.querySelector('[data-act="view"]').onclick = () => openDialog(card, text);
-    el.querySelector('[data-act="copy"]').onclick = () => copy(text);
-  } catch (e) {
-    el.querySelector(".body").innerHTML =
-      `<div class="err">파일을 찾을 수 없습니다: ${esc(card.file)}</div>`;
-  }
-  return el;
-}
-
-async function init() {
-  document.title = CONFIG.title;
-  $("#title").textContent = CONFIG.title;
-  $("#subtitle").textContent = CONFIG.subtitle;
-  $("#repo").href = CONFIG.repo;
-
-  const board = $("#board");
-  for (const col of CONFIG.columns) {
-    const c = document.createElement("section");
-    c.className = "column";
-    c.innerHTML = `<div class="column-head">${esc(col.name)}<span class="count">${col.cards.length}</span></div>`;
-    board.appendChild(c);
-    for (const card of col.cards) c.appendChild(await buildCard(card));
-  }
-}
-init();
-</script>
-</body>
-</html>
+    ${card.desc ?
