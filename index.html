@@ -20,10 +20,11 @@
     background: linear-gradient(160deg, var(--bg1), var(--bg2)) fixed;
     color: var(--text);
   }
+  button { font: inherit; }
 
   .board {
     display: flex; gap: 20px; align-items: flex-start;
-    overflow-x: auto; padding: 32px 32px 40px;
+    overflow-x: auto; padding: 32px 32px 80px;
   }
   .column { flex: 0 0 300px; display: flex; flex-direction: column; gap: 14px; }
 
@@ -32,34 +33,75 @@
     box-shadow: 0 2px 10px rgba(0,0,0,.2);
     border-top: 6px solid var(--accent, #93c5fd);
   }
-  .card h3 { margin: 14px 14px 10px; font-size: 17px; line-height: 1.35; }
-  .card .desc { margin: -4px 14px 10px; font-size: 13px; color: var(--muted); }
+  .card h3 { margin: 14px 14px 10px; font-size: 17px; line-height: 1.35; white-space: pre-wrap; }
+  .card .desc { margin: -4px 14px 10px; font-size: 13px; color: var(--muted); white-space: pre-wrap; }
   .card .body {
     position: relative; margin: 0 10px; max-height: 260px; overflow: hidden;
     background: var(--tint, #f5f7fb); border-radius: 8px;
   }
-  .card .body::after {
+  .card .body.clip::after {
     content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 60px;
     background: linear-gradient(transparent, var(--tint, #f5f7fb));
   }
   .card pre { margin: 0; padding: 12px; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
   .card pre code.hljs { background: transparent; padding: 0; }
-  .card .md { padding: 4px 12px; font-size: 13px; }
-  .card .md pre { background: #fff; border-radius: 6px; }
+  .md { padding: 4px 12px; font-size: 13px; }
+  .md pre { background: #fff; border-radius: 6px; }
   .actions { display: flex; gap: 6px; padding: 10px 14px 14px; }
-  .actions button, .actions a {
-    flex: 1; font: inherit; font-size: 13px; text-align: center; text-decoration: none;
-    color: var(--text); background: #f1f3f5; border: 0; border-radius: 6px;
-    padding: 7px 0; cursor: pointer;
+  .actions button {
+    flex: 1; font-size: 13px; color: var(--text); background: #f1f3f5;
+    border: 0; border-radius: 6px; padding: 7px 0; cursor: pointer;
   }
-  .actions button:hover, .actions a:hover { background: #e3e6ea; }
+  .actions button:hover { background: #e3e6ea; }
   .err { padding: 12px; font-size: 13px; color: #b91c1c; }
+  .loading { padding: 12px; font-size: 13px; color: var(--muted); }
+  .empty { color: rgba(255,255,255,.6); padding: 40px; font-size: 15px; }
 
-  /* 크게 보기 */
+  /* ---------- 관리자 모드 ---------- */
+  .admin-only { display: none !important; }
+  body.admin .admin-only { display: flex !important; }
+  .tools { gap: 4px; padding: 0 14px 12px; flex-wrap: wrap; }
+  .tools button, .col-tools button {
+    border: 0; border-radius: 6px; padding: 5px 8px; font-size: 12px; cursor: pointer;
+    background: #eef2ff; color: #3730a3;
+  }
+  .tools button.danger, .col-tools button.danger { background: #fee2e2; color: #b91c1c; }
+  .col-tools {
+    gap: 4px; justify-content: space-between; align-items: center;
+    background: rgba(255,255,255,.12); border-radius: 8px; padding: 6px 8px;
+  }
+  .col-tools .grp { display: flex; gap: 4px; }
+  .add-card, .add-col {
+    border: 2px dashed rgba(255,255,255,.35); background: transparent; color: #fff;
+    border-radius: var(--radius); padding: 14px; cursor: pointer; font-size: 14px;
+    justify-content: center;
+  }
+  .add-card:hover, .add-col:hover { background: rgba(255,255,255,.08); }
+  .add-col { flex: 0 0 300px; }
+
+  .fab {
+    position: fixed; right: 18px; bottom: 18px; z-index: 5;
+    width: 42px; height: 42px; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(255,255,255,.12); color: #fff; font-size: 18px; opacity: .5;
+  }
+  .fab:hover { opacity: 1; }
+  body.admin .fab { background: #4f46e5; opacity: 1; }
+  .status {
+    position: fixed; left: 18px; bottom: 18px; z-index: 5;
+    color: #fff; font-size: 13px; background: rgba(0,0,0,.45);
+    padding: 8px 12px; border-radius: 8px; align-items: center; gap: 10px;
+  }
+  .status button {
+    border: 0; border-radius: 6px; padding: 4px 8px; font-size: 12px; cursor: pointer;
+    background: rgba(255,255,255,.15); color: #fff;
+  }
+
+  /* ---------- 대화상자 ---------- */
   dialog {
     width: min(960px, 92vw); max-height: 88vh; padding: 0; border: 0;
     border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.4);
   }
+  dialog.small { width: min(560px, 92vw); }
   dialog::backdrop { background: rgba(0,0,0,.55); }
   .dlg-head {
     position: sticky; top: 0; background: #fff; z-index: 1;
@@ -68,14 +110,27 @@
   }
   .dlg-head h2 { margin: 0; font-size: 18px; }
   .dlg-head .btns { display: flex; gap: 6px; }
-  .dlg-head button, .dlg-head a {
-    font: inherit; font-size: 13px; border: 0; border-radius: 6px; padding: 7px 12px;
-    background: #f1f3f5; cursor: pointer; color: inherit; text-decoration: none;
+  .dlg-head button, .form-foot button {
+    font-size: 13px; border: 0; border-radius: 6px; padding: 7px 12px;
+    background: #f1f3f5; cursor: pointer; color: inherit;
   }
+  .form-foot button.primary { background: #4f46e5; color: #fff; }
   .dlg-body { padding: 4px 18px 18px; }
   .dlg-body pre { font-size: 13px; white-space: pre-wrap; word-break: break-all; }
+  form.form { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+  form.form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #374151; }
+  form.form input, form.form select, form.form textarea {
+    font: inherit; font-size: 14px; padding: 8px 10px;
+    border: 1px solid #d1d5db; border-radius: 8px;
+  }
+  form.form textarea { min-height: 260px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  form.form .row { display: flex; gap: 10px; }
+  form.form .row label { flex: 1; }
+  form.form .hint { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0; }
+  .form-foot { display: flex; justify-content: flex-end; gap: 6px; }
+
   .toast {
-    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 10;
     background: #111; color: #fff; padding: 10px 16px; border-radius: 8px;
     font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none;
   }
@@ -86,134 +141,380 @@
 
 <main class="board" id="board"></main>
 
+<button class="fab" id="fab" title="관리자 모드">✎</button>
+<div class="status admin-only" id="status">
+  <span id="status-text">관리자 모드</span>
+  <button id="btn-exit">나가기</button>
+  <button id="btn-logout">토큰 지우기</button>
+</div>
+
+<!-- 크게 보기 -->
 <dialog id="dlg">
   <div class="dlg-head">
     <h2 id="dlg-title"></h2>
     <div class="btns">
       <button id="dlg-copy">복사</button>
-      <a id="dlg-dl" download>다운로드</a>
+      <button id="dlg-dl">다운로드</button>
       <button id="dlg-close">닫기</button>
     </div>
   </div>
   <div class="dlg-body" id="dlg-body"></div>
 </dialog>
+
+<!-- 카드 편집 -->
+<dialog id="dlg-edit">
+  <div class="dlg-head"><h2 id="edit-title">카드</h2></div>
+  <form class="form" id="form-edit" method="dialog">
+    <label>제목 <input name="title" required></label>
+    <label>설명 (선택) <input name="desc"></label>
+    <div class="row">
+      <label>색
+        <select name="color">
+          <option value="yellow">노랑</option><option value="green">초록</option>
+          <option value="blue">파랑</option><option value="pink">분홍</option>
+          <option value="gray">회색</option>
+        </select>
+      </label>
+      <label>종류
+        <select name="lang">
+          <option value="python">Python</option><option value="html">HTML</option>
+          <option value="javascript">JavaScript</option><option value="css">CSS</option>
+          <option value="bash">Shell</option><option value="json">JSON</option>
+          <option value="yaml">YAML</option><option value="sql">SQL</option>
+          <option value="markdown">문서 (Markdown)</option><option value="text">일반 텍스트</option>
+        </select>
+      </label>
+      <label>다운로드 파일명 (선택) <input name="filename" placeholder="app.py"></label>
+    </div>
+    <label>내용 <textarea name="content" spellcheck="false"></textarea></label>
+    <div class="form-foot">
+      <button value="cancel" formnovalidate>취소</button>
+      <button value="ok" class="primary">저장</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 토큰 입력 -->
+<dialog id="dlg-token" class="small">
+  <div class="dlg-head"><h2>관리자 로그인</h2></div>
+  <form class="form" id="form-token" method="dialog">
+    <p class="hint">
+      GitHub 토큰을 넣으면 이 브라우저에서 수정한 내용이 저장소(<b id="repo-name"></b>)에 바로 저장됩니다.<br>
+      토큰은 이 브라우저에만 보관됩니다. 여러 사람이 쓰는 PC에서는 끝난 뒤 "토큰 지우기"를 눌러 주세요.
+    </p>
+    <label>GitHub 토큰 <input name="token" type="password" autocomplete="off" required></label>
+    <div class="form-foot">
+      <button value="cancel" formnovalidate>취소</button>
+      <button value="ok" class="primary">로그인</button>
+    </div>
+  </form>
+</dialog>
+
 <div class="toast" id="toast"></div>
 
 <script>
-/* =========================================================
-   ✏️ 여기만 고치면 됩니다
-   - columns: 칼럼(=폴더) 목록
-   - cards:   카드 목록. file은 저장소 안의 경로
-   - color:   카드 색 (yellow / green / blue / pink / gray)
-   ========================================================= */
-const CONFIG = {
-  title: "강의 자료",
-  columns: [
-    { cards: [
-      { title: "실습 1 - main commit (app.py)", file: "실습1/app.py", color: "yellow" },
-    ]},
-    { cards: [
-      { title: "실습2 - branch commit (app.py)", file: "실습2/app.py", color: "green" },
-    ]},
-    { cards: [
-      { title: "실습3 - 웹 IDE commit (index.html)", file: "실습3/index.html", color: "green", desc: "슈팅 게임" },
-    ]},
-    { cards: [
-      { title: "실습4 - 점프 러너 (index.html)", file: "실습4/index.html", color: "blue" },
-    ]},
-  ],
-};
-/* ========================================================= */
+/* 저장소 정보 — 저장소 이름이 바뀌면 여기만 고치세요 */
+const OWNER = "enkie0116-stack";
+const REPO = "ax-creator";
+const BRANCH = "main";
+const DATA = "board.json";
+/* ------------------------------------------------- */
 
 const COLORS = {
-  yellow: ["#fcd34d", "#fef3c7"],
-  green:  ["#86efac", "#dcfce7"],
-  blue:   ["#7dd3fc", "#e0f2fe"],
-  pink:   ["#f9a8d4", "#fce7f3"],
-  gray:   ["#cbd5e1", "#f5f7fb"],
+  yellow: ["#fcd34d", "#fef3c7"], green: ["#86efac", "#dcfce7"],
+  blue: ["#7dd3fc", "#e0f2fe"], pink: ["#f9a8d4", "#fce7f3"], gray: ["#cbd5e1", "#f5f7fb"],
 };
-const LANG = { py: "python", js: "javascript", html: "xml", css: "css", json: "json",
-               sh: "bash", yml: "yaml", yaml: "yaml", sql: "sql", java: "java", ts: "typescript" };
+const EXT2LANG = { py: "python", js: "javascript", html: "html", htm: "html", css: "css", json: "json",
+  sh: "bash", yml: "yaml", yaml: "yaml", sql: "sql", md: "markdown", txt: "text" };
+const LANG2EXT = { python: "py", javascript: "js", html: "html", css: "css", json: "json",
+  bash: "sh", yaml: "yml", sql: "sql", markdown: "md", text: "txt" };
+const HLJS = { html: "xml" };
 
 const $ = (s) => document.querySelector(s);
-const esc = (s) => s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-const ext = (f) => f.split(".").pop().toLowerCase();
-const url = (f) => f.split("/").map(encodeURIComponent).join("/");
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const fileUrl = (f) => f.split("/").map(encodeURIComponent).join("/");
 
-function render(file, text) {
-  if (ext(file) === "md") {
-    return window.marked ? `<div class="md">${marked.parse(text)}</div>` : `<pre>${esc(text)}</pre>`;
-  }
-  const lang = LANG[ext(file)];
-  const html = (lang && window.hljs) ? hljs.highlight(text, { language: lang }).value : esc(text);
-  return `<pre><code class="hljs">${html}</code></pre>`;
-}
+let board = { columns: [] };
+let sha = null;           // board.json의 현재 버전 (저장할 때 필요)
+let admin = false;
+const fileCache = {};     // 파일 경로 → 내용
 
+/* ---------- 공통 ---------- */
 function toast(msg) {
   const t = $("#toast"); t.textContent = msg; t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 1400);
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1600);
 }
-
 async function copy(text) {
   try { await navigator.clipboard.writeText(text); toast("복사했습니다"); }
   catch { toast("복사에 실패했습니다"); }
 }
+function download(name, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function langOf(card) {
+  if (card.lang) return card.lang;
+  if (card.file) return EXT2LANG[card.file.split(".").pop().toLowerCase()] || "text";
+  return "text";
+}
+function fileNameOf(card) {
+  if (card.filename) return card.filename;
+  if (card.file) return card.file.split("/").pop();
+  return (card.title || "card").replace(/[\\/:*?"<>|]/g, "_") + "." + (LANG2EXT[langOf(card)] || "txt");
+}
+function render(lang, text) {
+  if (lang === "markdown" && window.marked) return '<div class="md">' + marked.parse(text) + "</div>";
+  const hl = HLJS[lang] || lang;
+  let html = esc(text);
+  if (window.hljs && hl !== "text" && hl !== "markdown" && hljs.getLanguage(hl)) {
+    try { html = hljs.highlight(text, { language: hl }).value; } catch (e) {}
+  }
+  return '<pre><code class="hljs">' + html + "</code></pre>";
+}
+async function textOf(card) {
+  if (typeof card.content === "string") return card.content;
+  if (!card.file) return "";
+  if (!(card.file in fileCache)) {
+    const res = await fetch(fileUrl(card.file) + "?t=" + Date.now());
+    if (!res.ok) throw new Error("파일을 찾을 수 없습니다: " + card.file);
+    fileCache[card.file] = await res.text();
+  }
+  return fileCache[card.file];
+}
 
-function openDialog(card, text) {
-  $("#dlg-title").textContent = card.title;
-  $("#dlg-body").innerHTML = render(card.file, text);
-  $("#dlg-dl").href = url(card.file);
-  $("#dlg-dl").download = card.file.split("/").pop();
+/* ---------- 데이터 읽기/저장 (GitHub API) ---------- */
+const token = () => localStorage.getItem("gh_token") || "";
+const api = (path, opt = {}) => fetch("https://api.github.com/repos/" + OWNER + "/" + REPO + path, {
+  ...opt,
+  headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + token(), ...(opt.headers || {}) },
+});
+const b64encode = (str) => { const b = new TextEncoder().encode(str); let s = ""; b.forEach(x => s += String.fromCharCode(x)); return btoa(s); };
+const b64decode = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g, "")), c => c.charCodeAt(0)));
+
+async function loadPublic() {
+  const res = await fetch(DATA + "?t=" + Date.now());
+  if (!res.ok) throw new Error(DATA + " 파일이 없습니다");
+  board = await res.json();
+}
+async function loadFromApi() {
+  const res = await api("/contents/" + DATA + "?ref=" + BRANCH);
+  if (res.status === 404) { board = { columns: [] }; sha = null; return; }
+  if (!res.ok) throw new Error("GitHub 응답 " + res.status);
+  const j = await res.json();
+  sha = j.sha;
+  board = JSON.parse(b64decode(j.content));
+}
+async function save(message) {
+  setStatus("저장 중…");
+  const body = { message, branch: BRANCH, content: b64encode(JSON.stringify(board, null, 2) + "\n") };
+  if (sha) body.sha = sha;
+  const res = await api("/contents/" + DATA, { method: "PUT", body: JSON.stringify(body) });
+  if (!res.ok) {
+    const msg = res.status === 409 ? "다른 곳에서 먼저 수정됐어요. 새로고침 후 다시 해 주세요." : "저장 실패 (" + res.status + ")";
+    setStatus(msg); toast(msg); throw new Error(msg);
+  }
+  sha = (await res.json()).content.sha;
+  setStatus("저장됨 · 1~2분 뒤 다른 사람 화면에 반영");
+}
+function setStatus(t) { $("#status-text").textContent = t; }
+
+/* ---------- 화면 그리기 ---------- */
+function draw() {
+  const root = $("#board");
+  root.innerHTML = "";
+  if (!board.columns.length && !admin) {
+    root.innerHTML = '<div class="empty">아직 자료가 없습니다.</div>';
+  }
+  board.columns.forEach((col, ci) => {
+    const c = document.createElement("section");
+    c.className = "column";
+
+    const ct = document.createElement("div");
+    ct.className = "col-tools admin-only";
+    ct.innerHTML = '<div class="grp"><button data-a="left" title="칼럼 왼쪽으로">◀</button><button data-a="right" title="칼럼 오른쪽으로">▶</button></div>' +
+                   '<div class="grp"><button data-a="del" class="danger">칼럼 삭제</button></div>';
+    ct.querySelector('[data-a="left"]').onclick = () => moveCol(ci, -1);
+    ct.querySelector('[data-a="right"]').onclick = () => moveCol(ci, 1);
+    ct.querySelector('[data-a="del"]').onclick = () => delCol(ci);
+    c.appendChild(ct);
+
+    (col.cards || []).forEach((card, ki) => c.appendChild(cardEl(card, ci, ki)));
+
+    const add = document.createElement("button");
+    add.className = "add-card admin-only";
+    add.textContent = "+ 카드 추가";
+    add.onclick = () => editCard(ci, null);
+    c.appendChild(add);
+
+    root.appendChild(c);
+  });
+
+  const addCol = document.createElement("button");
+  addCol.className = "add-col admin-only";
+  addCol.textContent = "+ 칼럼 추가";
+  addCol.onclick = () => { board.columns.push({ cards: [] }); draw(); save("칼럼 추가").catch(() => {}); };
+  root.appendChild(addCol);
+}
+
+function cardEl(card, ci, ki) {
+  const [accent, tint] = COLORS[card.color] || COLORS.gray;
+  const el = document.createElement("article");
+  el.className = "card";
+  el.style.setProperty("--accent", accent);
+  el.style.setProperty("--tint", tint);
+  el.innerHTML =
+    "<h3>" + esc(card.title || "") + "</h3>" +
+    (card.desc ? '<p class="desc">' + esc(card.desc) + "</p>" : "") +
+    '<div class="body"><div class="loading">불러오는 중…</div></div>' +
+    '<div class="actions"><button data-a="view">크게 보기</button><button data-a="copy">복사</button><button data-a="dl">다운로드</button></div>' +
+    '<div class="tools admin-only">' +
+      '<button data-a="edit">수정</button><button data-a="up">▲</button><button data-a="down">▼</button>' +
+      '<button data-a="left">◀</button><button data-a="right">▶</button><button data-a="del" class="danger">삭제</button>' +
+    "</div>";
+
+  const on = (a, f) => { el.querySelector('[data-a="' + a + '"]').onclick = f; };
+  on("edit", () => editCard(ci, ki));
+  on("up", () => moveCard(ci, ki, 0, -1));
+  on("down", () => moveCard(ci, ki, 0, 1));
+  on("left", () => moveCard(ci, ki, -1, 0));
+  on("right", () => moveCard(ci, ki, 1, 0));
+  on("del", () => delCard(ci, ki));
+
+  textOf(card).then(text => {
+    const body = el.querySelector(".body");
+    body.innerHTML = render(langOf(card), text);
+    requestAnimationFrame(() => body.classList.toggle("clip", body.scrollHeight > body.clientHeight + 4));
+    on("view", () => openView(card, text));
+    on("copy", () => copy(text));
+    on("dl", () => download(fileNameOf(card), text));
+  }).catch(e => {
+    el.querySelector(".body").innerHTML = '<div class="err">' + esc(e.message) + "</div>";
+  });
+  return el;
+}
+
+function openView(card, text) {
+  $("#dlg-title").textContent = card.title || "";
+  $("#dlg-body").innerHTML = render(langOf(card), text);
   $("#dlg-copy").onclick = () => copy(text);
+  $("#dlg-dl").onclick = () => download(fileNameOf(card), text);
   $("#dlg").showModal();
   $("#dlg").scrollTop = 0;
 }
 $("#dlg-close").onclick = () => $("#dlg").close();
 $("#dlg").addEventListener("click", (e) => { if (e.target.id === "dlg") e.target.close(); });
 
-async function buildCard(card) {
-  const [accent, tint] = COLORS[card.color] || COLORS.gray;
-  const el = document.createElement("article");
-  el.className = "card";
-  el.style.setProperty("--accent", accent);
-  el.style.setProperty("--tint", tint);
-  const descHtml = card.desc ? '<p class="desc">' + esc(card.desc) + '</p>' : "";
-  el.innerHTML = `
-    <h3>${esc(card.title)}</h3>
-    ${descHtml}
-    <div class="body"><div class="err">불러오는 중…</div></div>
-    <div class="actions">
-      <button data-act="view">크게 보기</button>
-      <button data-act="copy">복사</button>
-      <a href="${url(card.file)}" download="${esc(card.file.split("/").pop())}">다운로드</a>
-    </div>`;
+/* ---------- 편집 동작 ---------- */
+async function editCard(ci, ki) {
+  const isNew = ki === null;
+  const card = isNew ? { color: "yellow", lang: "python" } : board.columns[ci].cards[ki];
+  let text = "";
+  try { text = isNew ? "" : await textOf(card); } catch (e) {}
+  const f = $("#form-edit");
+  $("#edit-title").textContent = isNew ? "카드 추가" : "카드 수정";
+  f.elements.title.value = card.title || "";
+  f.elements.desc.value = card.desc || "";
+  f.elements.color.value = card.color || "yellow";
+  f.elements.lang.value = langOf(card);
+  f.elements.filename.value = card.filename || (card.file ? card.file.split("/").pop() : "");
+  f.elements.content.value = text;
+  const dlg = $("#dlg-edit");
+  dlg.returnValue = "";
+  dlg.onclose = () => {
+    if (dlg.returnValue !== "ok") return;
+    const next = {
+      title: f.elements.title.value.trim(), desc: f.elements.desc.value.trim(),
+      color: f.elements.color.value, lang: f.elements.lang.value,
+      filename: f.elements.filename.value.trim(), content: f.elements.content.value,
+    };
+    if (!next.desc) delete next.desc;
+    if (!next.filename) delete next.filename;
+    if (isNew) board.columns[ci].cards.push(next);
+    else board.columns[ci].cards[ki] = next;   // 기존 파일 카드는 내용이 board.json으로 옮겨집니다
+    draw();
+    save((isNew ? "카드 추가: " : "카드 수정: ") + next.title).catch(() => {});
+  };
+  dlg.showModal();
+}
+function delCard(ci, ki) {
+  const card = board.columns[ci].cards[ki];
+  if (!confirm("'" + card.title + "' 카드를 삭제할까요?")) return;
+  board.columns[ci].cards.splice(ki, 1);
+  draw(); save("카드 삭제: " + card.title).catch(() => {});
+}
+function moveCard(ci, ki, dc, dk) {
+  const cols = board.columns;
+  const nc = ci + dc;
+  if (nc < 0 || nc >= cols.length) return;
+  if (dc === 0 && (ki + dk < 0 || ki + dk >= cols[ci].cards.length)) return;
+  const [card] = cols[ci].cards.splice(ki, 1);
+  if (dc === 0) cols[ci].cards.splice(ki + dk, 0, card);
+  else cols[nc].cards.splice(Math.min(ki, cols[nc].cards.length), 0, card);
+  draw(); save("카드 이동").catch(() => {});
+}
+function moveCol(ci, d) {
+  const n = ci + d;
+  if (n < 0 || n >= board.columns.length) return;
+  const [col] = board.columns.splice(ci, 1);
+  board.columns.splice(n, 0, col);
+  draw(); save("칼럼 이동").catch(() => {});
+}
+function delCol(ci) {
+  const n = board.columns[ci].cards.length;
+  if (!confirm(n ? "이 칼럼과 카드 " + n + "장을 삭제할까요?" : "빈 칼럼을 삭제할까요?")) return;
+  board.columns.splice(ci, 1);
+  draw(); save("칼럼 삭제").catch(() => {});
+}
 
+/* ---------- 관리자 로그인 ---------- */
+async function enterAdmin() {
   try {
-    const res = await fetch(url(card.file));
-    if (!res.ok) throw new Error(res.status);
-    const text = await res.text();
-    el.querySelector(".body").innerHTML = render(card.file, text);
-    el.querySelector('[data-act="view"]').onclick = () => openDialog(card, text);
-    el.querySelector('[data-act="copy"]').onclick = () => copy(text);
+    const res = await api("");
+    if (!res.ok) throw new Error();
+    const j = await res.json();
+    if (!j.permissions || !j.permissions.push) throw new Error();
   } catch (e) {
-    el.querySelector(".body").innerHTML =
-      `<div class="err">파일을 찾을 수 없습니다: ${esc(card.file)}</div>`;
+    localStorage.removeItem("gh_token");
+    toast("토큰이 맞지 않거나 쓰기 권한이 없습니다");
+    return;
   }
-  return el;
+  try { await loadFromApi(); } catch (e) { toast(e.message); return; }
+  admin = true;
+  document.body.classList.add("admin");
+  setStatus("관리자 모드");
+  draw();
 }
-
-async function init() {
-  document.title = CONFIG.title;
-
-  const board = $("#board");
-  for (const col of CONFIG.columns) {
-    const c = document.createElement("section");
-    c.className = "column";
-    board.appendChild(c);
-    for (const card of col.cards) c.appendChild(await buildCard(card));
-  }
+function exitAdmin() {
+  admin = false;
+  document.body.classList.remove("admin");
+  draw();
 }
-init();
+$("#fab").onclick = () => {
+  if (admin) return exitAdmin();
+  if (token()) return enterAdmin();
+  $("#repo-name").textContent = OWNER + "/" + REPO;
+  const f = $("#form-token"); f.elements.token.value = "";
+  const dlg = $("#dlg-token"); dlg.returnValue = "";
+  dlg.onclose = () => {
+    const v = f.elements.token.value.trim();
+    f.elements.token.value = "";
+    if (dlg.returnValue !== "ok" || !v) return;
+    localStorage.setItem("gh_token", v);
+    enterAdmin();
+  };
+  dlg.showModal();
+};
+$("#btn-exit").onclick = exitAdmin;
+$("#btn-logout").onclick = () => { localStorage.removeItem("gh_token"); exitAdmin(); toast("토큰을 지웠습니다"); };
+
+/* ---------- 시작 ---------- */
+(async () => {
+  try { await loadPublic(); }
+  catch (e) { $("#board").innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; return; }
+  draw();
+})();
 </script>
 </body>
 </html>
