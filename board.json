@@ -51,7 +51,7 @@
           "desc": "워크스페이스 VSCODE",
           "color": "pink",
           "lang": "text",
-          "content": "레포지토리 VSCODE에 연동하기\n\n터미널에서 아래 명령어 실행\ngit clone https://oauth2:<토큰>@<HTTPS주소>"
+          "content": "레포지토리 VSCODE에 연동하기\n\n터미널에서 아래 명령어 실행\n\ngit clone https://oauth2:<토큰>@<HTTPS주소>\ngit config --global user.name \"이름\"\ngit config --global user.email \"이메일주소\""
         }
       ]
     }
