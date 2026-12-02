@@ -1,7 +1,15 @@
 {
   "columns": [
     {
-      "cards": []
+      "cards": [
+        {
+          "title": "실습1",
+          "desc": "main commit",
+          "color": "yellow",
+          "lang": "python",
+          "content": "import os\n\nfrom flask import Blueprint, Flask\n\n# Ingress가 /{SERVICE_NAME} 경로로 보내고 경로를 바꿔 주지 않으므로 앱이 직접 처리한다\nSERVICE_NAME = os.environ.get(\"SERVICE_NAME\", \"\")\nBASE_PATH = f\"/{SERVICE_NAME}\" if SERVICE_NAME else \"\"\n\napp = Flask(__name__)\n\nbp = Blueprint(\"main\", __name__)\n\nPAGE = \"\"\"\n<!doctype html>\n<title>슈팅 게임</title>\n<div style=\"text-align:center;font-family:sans-serif\">\n  <h1>🚀 슈팅 게임</h1>\n  <p>← → 이동 / 스페이스바 발사</p>\n  <canvas id=\"game\" width=\"400\" height=\"500\" style=\"background:#111\"></canvas>\n</div>\n<script>\nconst c = document.getElementById(\"game\");\nconst ctx = c.getContext(\"2d\");\nconst W = c.width, H = c.height;\nconst keys = {};\nlet player, bullets, enemies, score, over, frame;\n\nfunction reset() {\n  player = { x: W / 2 - 15, y: H - 40, w: 30, h: 20 };\n  bullets = [];\n  enemies = [];\n  score = 0;\n  over = false;\n  frame = 0;\n}\n\nfunction shoot() {\n  bullets.push({ x: player.x + player.w / 2 - 2, y: player.y, w: 4, h: 10 });\n}\n\nfunction hit(a, b) {\n  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;\n}\n\ndocument.addEventListener(\"keydown\", e => {\n  keys[e.code] = true;\n  if (e.code === \"Space\") {\n    e.preventDefault();\n    if (over) reset(); else shoot();\n  }\n});\ndocument.addEventListener(\"keyup\", e => keys[e.code] = false);\n\nfunction update() {\n  if (keys.ArrowLeft) player.x = Math.max(0, player.x - 5);\n  if (keys.ArrowRight) player.x = Math.min(W - player.w, player.x + 5);\n\n  frame++;\n  if (frame % 40 === 0) {\n    enemies.push({ x: Math.random() * (W - 30), y: -20, w: 30, h: 20, speed: 1 + score * 0.05 });\n  }\n\n  bullets.forEach(b => b.y -= 8);\n  enemies.forEach(e => e.y += e.speed);\n\n  bullets = bullets.filter(b => {\n    const target = enemies.find(e => hit(b, e));\n    if (target) {\n      enemies.splice(enemies.indexOf(target), 1);\n      score++;\n      return false;\n    }\n    return b.y > -10;\n  });\n\n  enemies.forEach(e => {\n    if (e.y > H || hit(e, player)) over = true;\n  });\n}\n\nfunction draw() {\n  ctx.fillStyle = \"#111\";\n  ctx.fillRect(0, 0, W, H);\n\n  ctx.fillStyle = \"#4cf\";\n  ctx.fillRect(player.x, player.y, player.w, player.h);\n  ctx.fillStyle = \"#ff0\";\n  bullets.forEach(b => ctx.fillRect(b.x, b.y, b.w, b.h));\n  ctx.fillStyle = \"#f44\";\n  enemies.forEach(e => ctx.fillRect(e.x, e.y, e.w, e.h));\n\n  ctx.fillStyle = \"#fff\";\n  ctx.font = \"16px sans-serif\";\n  ctx.textAlign = \"left\";\n  ctx.fillText(\"점수: \" + score, 10, 24);\n\n  if (over) {\n    ctx.textAlign = \"center\";\n    ctx.font = \"32px sans-serif\";\n    ctx.fillText(\"GAME OVER\", W / 2, H / 2);\n    ctx.font = \"16px sans-serif\";\n    ctx.fillText(\"스페이스바를 눌러 다시 시작\", W / 2, H / 2 + 32);\n  }\n}\n\nfunction loop() {\n  if (!over) update();\n  draw();\n  requestAnimationFrame(loop);\n}\n\nreset();\nloop();\n</script>\n\"\"\"\n\n\n@bp.route(\"/\")\ndef index():\n    return PAGE\n\n\napp.register_blueprint(bp, url_prefix=BASE_PATH)\n\nif __name__ == \"__main__\":\n    app.run(debug=False, host=\"0.0.0.0\", port=os.environ.get(\"PORT\"))"
+        }
+      ]
     }
   ]
 }
