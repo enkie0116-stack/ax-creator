@@ -12,7 +12,15 @@
       ]
     },
     {
-      "cards": []
+      "cards": [
+        {
+          "title": "실습2",
+          "desc": "branch commit (app.py)",
+          "color": "green",
+          "lang": "python",
+          "content": "import os\n\nfrom flask import Blueprint, Flask, render_template\n\n# Ingress가 /{SERVICE_NAME} 경로로 보내고 경로를 바꿔 주지 않으므로 앱이 직접 처리한다\nSERVICE_NAME = os.environ.get(\"SERVICE_NAME\", \"\")\nBASE_PATH = f\"/{SERVICE_NAME}\" if SERVICE_NAME else \"\"\n\napp = Flask(__name__)\n\nbp = Blueprint(\"main\", __name__)\n\n\n@bp.route(\"/\")\ndef index():\n    return render_template(\"index.html\")\n\n\napp.register_blueprint(bp, url_prefix=BASE_PATH)\n\nif __name__ == \"__main__\":\n    app.run(debug=False, host=\"0.0.0.0\", port=os.environ.get(\"PORT\"))"
+        }
+      ]
     }
   ]
 }
