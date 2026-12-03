@@ -74,7 +74,7 @@
         },
         {
           "title": "실습5",
-          "color": "yellow",
+          "color": "gray",
           "lang": "python",
           "content": "import os\n\npath = \"/home/jovyan/.env\"\nprint(\"존재 여부:\", os.path.exists(path))\nif os.path.exists(path):\n    print(\"파일 크기:\", os.path.getsize(path), \"bytes\")\n    with open(path, encoding=\"utf-8\") as f:\n        for line in f:\n            k, _, v = line.strip().partition(\"=\")\n            print(f\"  {k} = {'***' if 'PASSWORD' in k else v}\")"
         },
